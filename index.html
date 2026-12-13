@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisões</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Divisões">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2c230">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1c1611,#f3ece3);--mute:light-dark(#6b5f54,#b5a899);--tape:#f2c230;--tapeInk:#1c1611;--wood:light-dark(#b9773b,#d39557);--line:light-dark(#e6ddd2,#3a322a);--panel:light-dark(#faf6f0,#211c17);--red:light-dark(#c8321e,#ff7a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--tape);color:var(--tapeInk);padding:18px 0 14px}
+header h1{font-size:clamp(32px,7vw,48px)}
+header p{margin:4px 0 0;font-weight:500}
+</style>
+<header><div class="wrap"><h1>Simulador de divisões</h1><p>Vão entre peças, sobra nas pontas e onde marcar cada peça.</p></div></header>
+
+<style>
+main{padding:20px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.unit{position:relative}
+.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mute);font-weight:500;pointer-events:none}
+input,select{font:inherit;font-size:16px;width:100%;min-height:44px;padding:8px 44px 8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+select{padding-right:12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;min-height:44px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chips button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;text-align:left;line-height:1.15}
+.chips button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.chips button[aria-pressed=true]{background:var(--tape);color:var(--tapeInk);border-color:var(--tape)}
+.chips button[aria-pressed=true] small{color:var(--tapeInk)}
+.hint{font-size:13px;color:var(--mute);font-weight:400}
+[hidden]{display:none!important}
+</style>
+<main><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <div>
+    <div class="hint" style="margin-bottom:4px">Eu já sei…</div>
+    <div class="seg" role="group" aria-label="Modo">
+      <button type="button" id="mQtd" aria-pressed="true">a quantidade</button>
+      <button type="button" id="mVao" aria-pressed="false">o vão desejado</button>
+    </div>
+  </div>
+  <label>Comprimento total<div class="unit"><input id="L" type="number" inputmode="decimal" min="0" step="any" value="2020"><span>mm</span></div></label>
+  <div>
+    <div style="font-weight:600;font-size:15px;margin-bottom:6px">Material</div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <label id="boxW" hidden>Largura da peça<div class="unit"><input id="w" type="number" inputmode="decimal" min="0" step="any" value="20"><span>mm</span></div></label>
+  <label id="boxN">Quantidade de peças<div class="unit"><input id="n" type="number" inputmode="numeric" min="1" step="1" value="16"><span>un</span></div></label>
+  <label id="boxV" hidden>Vão máximo desejado<div class="unit"><input id="v" type="number" inputmode="decimal" min="0" step="any" value="110"><span>mm</span></div><span class="hint">Calcula quantos peças cabem sem passar desse vão.</span></label>
+  <label>Nas pontas fica…
+    <select id="ends">
+      <option value="both">Peça nas duas pontas</option>
+      <option value="gaps">Vão nas duas pontas</option>
+      <option value="one">Peça numa ponta, vão na outra</option>
+    </select>
+  </label>
+  <label>Arredondar o vão
+    <select id="rd">
+      <option value="0">Não, vão exato</option>
+      <option value="1">Para baixo, mm inteiro</option>
+      <option value="5">Para baixo, de 5 em 5 mm</option>
+      <option value="10">Para baixo, de 10 em 10 mm</option>
+    </select>
+    <span class="hint">O que sobrar do arredondamento vai dividido nas duas pontas.</span>
+  </label>
+</form>
+
+<style>
+.out{display:grid;gap:20px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.big div{border-top:4px solid var(--ink);padding-top:6px}
+.big div:first-child{border-color:var(--tape)}
+.big b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,6vw,46px);line-height:1}
+.big small{color:var(--mute);font-size:14px}
+.err{background:var(--red);color:#fff;padding:12px 14px;border-radius:8px;font-weight:600}
+.conta{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:16px}
+.conta p{margin:2px 0}
+.conta b{font-weight:600}
+</style>
+<section class="out" aria-live="polite">
+  <div id="err" class="err" hidden></div>
+  <div class="big">
+    <div><b id="oV">–</b><small>vão entre peças</small></div>
+    <div><b id="oN">–</b><small id="oNl">peças</small></div>
+    <div><b id="oS">–</b><small>sobra em cada ponta</small></div>
+  </div>
+
+<style>
+.rule{position:relative;height:120px;background:var(--tape);border-radius:6px;overflow:hidden}
+.rule .tk{position:absolute;bottom:0;width:1px;background:var(--tapeInk);opacity:.55}
+.rule .pc{position:absolute;top:14px;bottom:26px;background:var(--wood);border:1px solid #6e4520;border-radius:2px}
+.rule .lb{position:absolute;bottom:2px;font-size:11px;color:var(--tapeInk);transform:translateX(-50%);font-weight:600}
+.cap{font-size:14px;color:var(--mute);margin-top:6px}
+</style>
+  <div><div class="rule" id="rule" role="img" aria-label="Desenho do comprimento com as peças posicionadas"></div><div class="cap" id="cap"></div></div>
+
+  <div class="conta" id="conta"></div>
+
+<style>
+.hd{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.hd h2{font-size:28px}
+.copy{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tr td:nth-child(2){font-weight:600}
+</style>
+  <div>
+    <div class="hd"><h2>Onde marcar</h2><button class="copy" id="cp" type="button">Copiar cotas</button></div>
+    <div class="hint">Medidas a partir do começo do comprimento (0 mm).</div>
+    <table class="stack"><thead><tr><th>Peça</th><th>Começa em</th><th>Centro</th><th>Termina em</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['L','w','n','v','ends','rd'];
+let mode='qtd',mat='m20';
+const mats=[
+  ['m20','Metalon 20×20',20],['m30','Metalon 30×30',30],
+  ['m40','Metalon 40×40',40],['m50','Metalon 50×50',50],
+  ['m12','Metalon de meia (1/2")',12.7],['r12','Tubo redondo 1/2"',12.7],
+  ['r34','Tubo redondo 3/4"',19.05],['r1','Tubo redondo 1"',25.4],
+  ['out','Outra medida',null]];
+$('chips').innerHTML=mats.map(m=>'<button type="button" data-k="'+m[0]+'">'+m[1]+'<small>'+(m[2]?String(m[2]).replace('.',',')+' mm':'digitar largura')+'</small></button>').join('');
+function setMat(k){
+  const m=mats.find(x=>x[0]===k)||mats[0];mat=m[0];
+  for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.k===mat);
+  $('boxW').hidden=mat!=='out';
+  if(m[2])$('w').value=m[2];
+  calc();
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMat(b.dataset.k)});
+const fmt=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('pt-BR',{maximumFractionDigits:2})};
+try{const s=JSON.parse(localStorage.getItem('simdiv')||'null');if(s){ids.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(s.mode)mode=s.mode;if(s.mat)mat=s.mat}}catch(e){}
+
+function setMode(m){mode=m;$('mQtd').setAttribute('aria-pressed',m==='qtd');$('mVao').setAttribute('aria-pressed',m==='vao');$('boxN').hidden=m!=='qtd';$('boxV').hidden=m!=='vao';calc()}
+$('mQtd').addEventListener('click',()=>setMode('qtd'));
+$('mVao').addEventListener('click',()=>setMode('vao'));
+ids.forEach(k=>$(k).addEventListener('input',calc));
+$('f').addEventListener('submit',e=>e.preventDefault());
+
+const gapsOf=(n,e)=>e==='both'?n-1:e==='gaps'?n+1:n;
+const endTxt={both:'peça nas duas pontas',gaps:'vão nas duas pontas',one:'peça numa ponta e vão na outra'};
+let last=[];
+
+function fail(msg){$('err').textContent=msg;$('err').hidden=false;['oV','oN','oS'].forEach(k=>$(k).textContent='–');$('rule').innerHTML='';$('tb').innerHTML='';$('conta').innerHTML='';$('cap').textContent='';last=[]}
+
+function calc(){
+  const L=+$('L').value,w=+$('w').value,e=$('ends').value,rd=+$('rd').value;
+  try{localStorage.setItem('simdiv',JSON.stringify(Object.assign(Object.fromEntries(ids.map(k=>[k,$(k).value])),{mode,mat})))}catch(x){}
+  $('err').hidden=true;
+  if(!(L>0)||!(w>=0))return fail('Informe o comprimento total e a largura da peça.');
+  let n;
+  if(mode==='qtd'){n=Math.floor(+$('n').value);if(!(n>=1))return fail('Informe pelo menos 1 peça.')}
+  else{
+    const v=+$('v').value;if(!(v>0))return fail('Informe o vão desejado.');
+    const k=e==='both'?-1:e==='gaps'?1:0;
+    n=Math.max(1,Math.ceil((L-k*v)/(w+v)-1e-9));
+  }
+  const g=gapsOf(n,e);
+  const livre=L-n*w;
+  if(livre<0)return fail('As peças não cabem: '+n+' × '+fmt(w)+' mm = '+fmt(n*w)+' mm, maior que o comprimento.');
+  if(g===0){return fail('Com 1 peça e peça nas duas pontas não há vão para dividir.')}
+  const exato=livre/g;
+  const vao=rd>0?Math.floor(exato/rd+1e-9)*rd:exato;
+  const sobra=livre-g*vao;const m=sobra/2;
+  $('oV').textContent=fmt(vao)+' mm';
+  $('oN').textContent=n;$('oNl').textContent=n===1?'peça':'peças';
+  $('oS').textContent=fmt(m)+' mm';
+
+  let x=m+(e==='gaps'?vao:0);
+  last=[];
+  for(let i=0;i<n;i++){last.push([i+1,x,x+w/2,x+w]);x+=w+vao}
+
+  $('tb').innerHTML=last.map(r=>'<tr><td>'+r[0]+'</td><td>'+fmt(r[1])+' mm</td><td>'+fmt(r[2])+' mm</td><td>'+fmt(r[3])+' mm</td></tr>').join('');
+
+  const step=L>3000?500:L>1000?100:L>300?50:10;
+  let t='';
+  for(let p=0;p<=L+1e-9;p+=step){const big=p%(step*5)===0||p===0;t+='<i class="tk" style="left:'+(p/L*100)+'%;height:'+(big?22:12)+'px"></i>';if(big&&p>0&&p<L)t+='<span class="lb" style="left:'+(p/L*100)+'%">'+p+'</span>'}
+  const pcs=last.map(r=>'<i class="pc" style="left:'+(r[1]/L*100)+'%;width:max(2px,'+(w/L*100)+'%)"></i>').join('');
+  $('rule').innerHTML=t+pcs;
+  const mn=mats.find(x=>x[0]===mat);$('cap').textContent=fmt(L)+' mm · '+n+' × '+(mat!=='out'?mn[1]+' ('+fmt(w)+' mm)':fmt(w)+' mm')+' · '+endTxt[e];
+
+  let h='<p><b>1.</b> Peças ocupam '+n+' × '+fmt(w)+' = '+fmt(n*w)+' mm</p>'+
+        '<p><b>2.</b> Espaço livre: '+fmt(L)+' − '+fmt(n*w)+' = '+fmt(livre)+' mm</p>'+
+        '<p><b>3.</b> Com '+endTxt[e]+' são '+g+' vãos: '+fmt(livre)+' ÷ '+g+' = '+fmt(exato)+' mm</p>';
+  if(rd>0)h+='<p><b>4.</b> Arredondado para '+fmt(vao)+' mm, sobram '+fmt(livre)+' − '+g+' × '+fmt(vao)+' = '+fmt(sobra)+' mm, ou '+fmt(m)+' mm em cada ponta</p>';
+  $('conta').innerHTML=h;
+}
+
+$('cp').addEventListener('click',async()=>{
+  const txt=last.map(r=>'Peça '+r[0]+': '+fmt(r[1])+' a '+fmt(r[3])+' mm (centro '+fmt(r[2])+')').join('\n');
+  try{await navigator.clipboard.writeText(txt);$('cp').textContent='Copiado'}catch(e){$('cp').textContent='Não deu para copiar'}
+  setTimeout(()=>$('cp').textContent='Copiar cotas',1600);
+});
+
+$('boxN').hidden=mode!=='qtd';$('boxV').hidden=mode!=='vao';$('mQtd').setAttribute('aria-pressed',mode==='qtd');$('mVao').setAttribute('aria-pressed',mode==='vao');
+setMat(mat);
+}
+</script>
+</body>
+</html>
